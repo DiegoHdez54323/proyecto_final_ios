@@ -10,13 +10,14 @@ struct ProximityReading {
 @MainActor
 final class ProximityService: ObservableObject {
     @Published var isRunning = false
-    @Published var isAvailable = UIDevice.current.isProximityMonitoringEnabled
+    @Published var isAvailable = true
     @Published var latestReading: ProximityReading?
     @Published var errorMessage: String?
 
     private(set) var capturedReadings: [ProximityReading] = []
 
     func start() {
+        guard !isRunning else { return }
         errorMessage = nil
         capturedReadings.removeAll()
         latestReading = nil
@@ -26,6 +27,7 @@ final class ProximityService: ObservableObject {
 
         guard isAvailable else {
             errorMessage = "El sensor de proximidad no está disponible en este dispositivo."
+            UIDevice.current.isProximityMonitoringEnabled = false
             return
         }
 

@@ -8,6 +8,7 @@ struct CameraExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -83,6 +84,14 @@ struct CameraExerciseView: View {
         }
         .navigationTitle("Cámara")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .camera)
+        }
         .onAppear {
             Task {
                 await service.requestPermission()

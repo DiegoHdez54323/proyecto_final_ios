@@ -36,6 +36,7 @@ final class GyroscopeService: ObservableObject {
     func start(updateInterval: TimeInterval = 0.2) {
         guard isAvailable else {
             errorMessage = "El giroscopio no está disponible en este dispositivo."
+            isRunning = false
             return
         }
 
@@ -44,6 +45,7 @@ final class GyroscopeService: ObservableObject {
         capturedReadings.removeAll()
         latestReading = nil
         errorMessage = nil
+        isRunning = true
 
         motionManager.gyroUpdateInterval = updateInterval
 
@@ -54,6 +56,7 @@ final class GyroscopeService: ObservableObject {
                 Task { @MainActor in
                     self.errorMessage = error.localizedDescription
                     self.isRunning = false
+                    self.motionManager.stopGyroUpdates()
                 }
                 return
             }
@@ -70,7 +73,6 @@ final class GyroscopeService: ObservableObject {
             Task { @MainActor in
                 self.latestReading = reading
                 self.capturedReadings.append(reading)
-                self.isRunning = true
             }
         }
     }

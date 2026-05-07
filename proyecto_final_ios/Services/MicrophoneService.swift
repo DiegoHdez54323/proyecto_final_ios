@@ -37,13 +37,22 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
     }
 
     func start() {
+        guard !isRunning else { return }
+        guard permissionGranted else {
+            errorMessage = "El permiso de micrófono no está concedido."
+            return
+        }
+
         errorMessage = nil
         capturedReadings.removeAll()
         latestReading = nil
 
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            timer?.invalidate()
+            timer = nil
+
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker])
             try session.setActive(true)
 
             let url = FileManager.default.temporaryDirectory
@@ -89,6 +98,7 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
         recorder?.stop()
         recorder = nil
         isRunning = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func reset() {

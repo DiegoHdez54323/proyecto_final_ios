@@ -9,6 +9,7 @@ struct HeadingExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -37,11 +38,11 @@ struct HeadingExerciseView: View {
                 CardSection("Lectura en vivo") {
                     if let reading = service.latestReading {
                         infoRow("Heading magnético", String(format: "%.2f°", reading.magneticHeading))
-                        infoRow("Heading verdadero", String(format: "%.2f°", reading.trueHeading))
-                        infoRow("Precisión", String(format: "%.2f°", reading.accuracy))
-                        infoRow("X", String(format: "%.2f", reading.x))
-                        infoRow("Y", String(format: "%.2f", reading.y))
-                        infoRow("Z", String(format: "%.2f", reading.z))
+                        infoRow("Heading verdadero", reading.trueHeading >= 0 ? String(format: "%.2f°", reading.trueHeading) : "N/A")
+                        infoRow("Precisión", reading.accuracy >= 0 ? String(format: "%.2f°", reading.accuracy) : "N/A")
+                        infoRow("X", String(format: "%.2f μT", reading.x))
+                        infoRow("Y", String(format: "%.2f μT", reading.y))
+                        infoRow("Z", String(format: "%.2f μT", reading.z))
                     } else {
                         Text("Todavía no hay lecturas.").foregroundStyle(.secondary)
                     }
@@ -80,6 +81,14 @@ struct HeadingExerciseView: View {
         }
         .navigationTitle("Brújula / Heading")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .heading)
+        }
         .onDisappear {
             if service.isRunning {
                 finishAndSaveRun(status: .cancelled, notes: "La corrida se detuvo al salir de la pantalla.")

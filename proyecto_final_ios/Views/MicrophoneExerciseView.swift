@@ -7,6 +7,7 @@ struct MicrophoneExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -69,6 +70,14 @@ struct MicrophoneExerciseView: View {
         }
         .navigationTitle("Micrófono")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .microphone)
+        }
         .onAppear {
             Task { await service.requestPermission() }
         }

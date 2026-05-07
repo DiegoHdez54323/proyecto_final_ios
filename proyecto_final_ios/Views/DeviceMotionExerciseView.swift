@@ -8,6 +8,7 @@ struct DeviceMotionExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -23,6 +24,14 @@ struct DeviceMotionExerciseView: View {
         }
         .navigationTitle("Device Motion")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .deviceMotion)
+        }
         .onDisappear {
             if service.isRunning {
                 finishAndSaveRun(status: .cancelled, notes: "La corrida se detuvo al salir de la pantalla.")
@@ -68,9 +77,9 @@ struct DeviceMotionExerciseView: View {
                 .font(.headline)
 
             if let reading = service.latestReading {
-                infoRow("Pitch", String(format: "%.4f", reading.pitch))
-                infoRow("Roll", String(format: "%.4f", reading.roll))
-                infoRow("Yaw", String(format: "%.4f", reading.yaw))
+                infoRow("Pitch", String(format: "%.4f rad", reading.pitch))
+                infoRow("Roll", String(format: "%.4f rad", reading.roll))
+                infoRow("Yaw", String(format: "%.4f rad", reading.yaw))
             } else {
                 Text("Todavía no hay lecturas.")
                     .foregroundStyle(.secondary)
@@ -87,9 +96,9 @@ struct DeviceMotionExerciseView: View {
                 .font(.headline)
 
             if let reading = service.latestReading {
-                infoRow("X", String(format: "%.4f", reading.gravityX))
-                infoRow("Y", String(format: "%.4f", reading.gravityY))
-                infoRow("Z", String(format: "%.4f", reading.gravityZ))
+                infoRow("X", String(format: "%.4f g", reading.gravityX))
+                infoRow("Y", String(format: "%.4f g", reading.gravityY))
+                infoRow("Z", String(format: "%.4f g", reading.gravityZ))
             } else {
                 Text("Todavía no hay lecturas.")
                     .foregroundStyle(.secondary)
@@ -106,9 +115,9 @@ struct DeviceMotionExerciseView: View {
                 .font(.headline)
 
             if let reading = service.latestReading {
-                infoRow("X", String(format: "%.4f", reading.userAccX))
-                infoRow("Y", String(format: "%.4f", reading.userAccY))
-                infoRow("Z", String(format: "%.4f", reading.userAccZ))
+                infoRow("X", String(format: "%.4f g", reading.userAccX))
+                infoRow("Y", String(format: "%.4f g", reading.userAccY))
+                infoRow("Z", String(format: "%.4f g", reading.userAccZ))
             } else {
                 Text("Todavía no hay lecturas.")
                     .foregroundStyle(.secondary)
@@ -125,9 +134,9 @@ struct DeviceMotionExerciseView: View {
                 .font(.headline)
 
             if let reading = service.latestReading {
-                infoRow("X", String(format: "%.4f", reading.rotationX))
-                infoRow("Y", String(format: "%.4f", reading.rotationY))
-                infoRow("Z", String(format: "%.4f", reading.rotationZ))
+                infoRow("X", String(format: "%.4f rad/s", reading.rotationX))
+                infoRow("Y", String(format: "%.4f rad/s", reading.rotationY))
+                infoRow("Z", String(format: "%.4f rad/s", reading.rotationZ))
             } else {
                 Text("Todavía no hay lecturas.")
                     .foregroundStyle(.secondary)

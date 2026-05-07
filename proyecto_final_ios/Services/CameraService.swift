@@ -81,7 +81,14 @@ final class CameraService: NSObject, ObservableObject {
     }
 
     func capturePhoto() async {
-        guard isConfigured else { return }
+        guard isConfigured else {
+            errorMessage = "La cámara no está configurada."
+            return
+        }
+        guard isRunning else {
+            errorMessage = "La sesión de cámara no está activa."
+            return
+        }
         let settings = AVCapturePhotoSettings()
         await withCheckedContinuation { continuation in
             self.completion = { [weak self] data in
@@ -97,6 +104,7 @@ final class CameraService: NSObject, ObservableObject {
                         try? data.write(to: url)
                         self?.capturedImageURL = url
                     }
+                    self?.completion = nil
                     continuation.resume()
                 }
             }
