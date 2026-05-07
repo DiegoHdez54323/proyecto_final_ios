@@ -104,11 +104,6 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
         recorder = nil
         isRunning = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-
-        if saveToDocuments, let recordingURL {
-            let fileName = "grabacion_\(Int(Date().timeIntervalSince1970)).m4a"
-            savedRecordingURL = try? MediaFileManager.saveToDocuments(from: recordingURL, suggestedFileName: fileName)
-        }
     }
 
     func reset() {
