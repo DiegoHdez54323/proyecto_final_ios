@@ -26,13 +26,16 @@ final class BarometerService: ObservableObject {
     var isAvailable: Bool { CMAltimeter.isRelativeAltitudeAvailable() }
 
     func start() {
+        guard !isRunning else { return }
         guard isAvailable else {
             errorMessage = "El barómetro/altímetro no está disponible en este dispositivo."
+            isRunning = false
             return
         }
         capturedReadings.removeAll()
         latestReading = nil
         errorMessage = nil
+        isRunning = true
 
         altimeter.startRelativeAltitudeUpdates(to: queue) { [weak self] data, error in
             guard let self else { return }
@@ -40,6 +43,7 @@ final class BarometerService: ObservableObject {
                 Task { @MainActor in
                     self.errorMessage = error.localizedDescription
                     self.isRunning = false
+                    self.altimeter.stopRelativeAltitudeUpdates()
                 }
                 return
             }
@@ -52,7 +56,6 @@ final class BarometerService: ObservableObject {
             Task { @MainActor in
                 self.latestReading = reading
                 self.capturedReadings.append(reading)
-                self.isRunning = true
             }
         }
     }

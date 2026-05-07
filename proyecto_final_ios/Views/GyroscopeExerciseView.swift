@@ -8,6 +8,7 @@ struct GyroscopeExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -21,6 +22,14 @@ struct GyroscopeExerciseView: View {
         }
         .navigationTitle("Giroscopio")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .gyroscope)
+        }
         .onDisappear {
             if service.isRunning {
                 finishAndSaveRun(status: .cancelled, notes: "La corrida se detuvo al salir de la pantalla.")
@@ -66,10 +75,10 @@ struct GyroscopeExerciseView: View {
                 .font(.headline)
 
             if let reading = service.latestReading {
-                infoRow("X", String(format: "%.4f", reading.x))
-                infoRow("Y", String(format: "%.4f", reading.y))
-                infoRow("Z", String(format: "%.4f", reading.z))
-                infoRow("Magnitud", String(format: "%.4f", reading.magnitude))
+                infoRow("X", String(format: "%.4f rad/s", reading.x))
+                infoRow("Y", String(format: "%.4f rad/s", reading.y))
+                infoRow("Z", String(format: "%.4f rad/s", reading.z))
+                infoRow("Magnitud", String(format: "%.4f rad/s", reading.magnitude))
             } else {
                 Text("Todavía no hay lecturas.")
                     .foregroundStyle(.secondary)
