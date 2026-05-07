@@ -19,6 +19,7 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
     private var timer: Timer?
     private(set) var capturedReadings: [MicrophoneLevelReading] = []
     private(set) var recordingURL: URL?
+    @Published private(set) var savedRecordingURL: URL?
 
     override init() {
         super.init()
@@ -93,6 +94,10 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
     }
 
     func stop() {
+        stop(saveToDocuments: true)
+    }
+
+    func stop(saveToDocuments: Bool) {
         timer?.invalidate()
         timer = nil
         recorder?.stop()
@@ -102,10 +107,11 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
     }
 
     func reset() {
-        stop()
+        stop(saveToDocuments: false)
         latestReading = nil
         capturedReadings.removeAll()
         errorMessage = nil
         recordingURL = nil
+        savedRecordingURL = nil
     }
 }

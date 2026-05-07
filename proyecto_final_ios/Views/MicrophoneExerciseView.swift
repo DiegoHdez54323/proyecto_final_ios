@@ -16,6 +16,7 @@ struct MicrophoneExerciseView: View {
                     infoRow("Permiso", service.permissionGranted ? "Concedido" : "Pendiente / Denegado")
                     infoRow("Corriendo", service.isRunning ? "Sí" : "No")
                     infoRow("Muestras", "\(service.capturedReadings.count)")
+                    infoRow("Archivo en el teléfono", service.savedRecordingURL == nil ? "No" : "Sí")
                     if let error = service.errorMessage { Text(error).foregroundStyle(.red) }
                     if let saveErrorMessage { Text(saveErrorMessage).foregroundStyle(.red) }
                     if didSave { Text("Corrida guardada correctamente.").foregroundStyle(.green) }
@@ -137,7 +138,8 @@ struct MicrophoneExerciseView: View {
             "avgPower": avgPower,
             "peakPower": peakPower,
             "hasAudioFile": !savedFileName.isEmpty,
-            "audioFileName": savedFileName
+            "audioFileName": savedFileName,
+            "savedInDocuments": service.savedRecordingURL != nil
         ]))
 
         do {

@@ -6,6 +6,7 @@ enum MediaFileManager {
     enum MediaKind: String {
         case image
         case audio
+        case video
     }
 
     static var mediaDirectory: URL {
@@ -26,6 +27,8 @@ enum MediaFileManager {
             fileName = "photo_\(UUID().uuidString).\(fileExtension)"
         case .audio:
             fileName = "recording_\(UUID().uuidString).\(fileExtension)"
+        case .video:
+            fileName = "video_\(UUID().uuidString).\(fileExtension)"
         }
 
         let url = mediaDirectory.appendingPathComponent(fileName)
@@ -46,5 +49,15 @@ enum MediaFileManager {
     static func delete(fileName: String) {
         guard let url = url(for: fileName) else { return }
         try? FileManager.default.removeItem(at: url)
+    }
+
+    static func saveToDocuments(from sourceURL: URL, suggestedFileName: String) throws -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let destinationURL = docs.appendingPathComponent(suggestedFileName)
+        if FileManager.default.fileExists(atPath: destinationURL.path) {
+            try FileManager.default.removeItem(at: destinationURL)
+        }
+        try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+        return destinationURL
     }
 }
