@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Esta app usa Face ID para desbloquear el acceso local a tus corridas de sensores.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Esta app necesita usar el micrófono para grabar audio durante el ejercicio del sensor.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Esta app necesita usar la cámara para capturar una foto durante el ejercicio del sensor.</string>
+</dict>
+</plist>
