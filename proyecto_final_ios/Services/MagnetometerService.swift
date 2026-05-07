@@ -36,6 +36,7 @@ final class MagnetometerService: ObservableObject {
     func start(updateInterval: TimeInterval = 0.2) {
         guard isAvailable else {
             errorMessage = "El magnetómetro no está disponible en este dispositivo."
+            isRunning = false
             return
         }
 
@@ -44,6 +45,7 @@ final class MagnetometerService: ObservableObject {
         capturedReadings.removeAll()
         latestReading = nil
         errorMessage = nil
+        isRunning = true
         motionManager.magnetometerUpdateInterval = updateInterval
 
         motionManager.startMagnetometerUpdates(to: queue) { [weak self] data, error in
@@ -53,6 +55,7 @@ final class MagnetometerService: ObservableObject {
                 Task { @MainActor in
                     self.errorMessage = error.localizedDescription
                     self.isRunning = false
+                    self.motionManager.stopMagnetometerUpdates()
                 }
                 return
             }
@@ -69,7 +72,6 @@ final class MagnetometerService: ObservableObject {
             Task { @MainActor in
                 self.latestReading = reading
                 self.capturedReadings.append(reading)
-                self.isRunning = true
             }
         }
     }

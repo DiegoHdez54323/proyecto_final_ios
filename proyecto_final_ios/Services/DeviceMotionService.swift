@@ -49,6 +49,7 @@ final class DeviceMotionService: ObservableObject {
     func start(updateInterval: TimeInterval = 0.2) {
         guard isAvailable else {
             errorMessage = "Device Motion no está disponible en este dispositivo."
+            isRunning = false
             return
         }
 
@@ -57,6 +58,7 @@ final class DeviceMotionService: ObservableObject {
         capturedReadings.removeAll()
         latestReading = nil
         errorMessage = nil
+        isRunning = true
 
         motionManager.deviceMotionUpdateInterval = updateInterval
 
@@ -67,6 +69,7 @@ final class DeviceMotionService: ObservableObject {
                 Task { @MainActor in
                     self.errorMessage = error.localizedDescription
                     self.isRunning = false
+                    self.motionManager.stopDeviceMotionUpdates()
                 }
                 return
             }
@@ -92,7 +95,6 @@ final class DeviceMotionService: ObservableObject {
             Task { @MainActor in
                 self.latestReading = reading
                 self.capturedReadings.append(reading)
-                self.isRunning = true
             }
         }
     }

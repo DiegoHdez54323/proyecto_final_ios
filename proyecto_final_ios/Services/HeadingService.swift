@@ -26,6 +26,7 @@ final class HeadingService: NSObject, ObservableObject, CLLocationManagerDelegat
         self.authorizationStatus = locationManager.authorizationStatus
         super.init()
         locationManager.delegate = self
+        locationManager.headingFilter = 1
     }
 
     var isAvailable: Bool { CLLocationManager.headingAvailable() }
@@ -45,6 +46,9 @@ final class HeadingService: NSObject, ObservableObject, CLLocationManagerDelegat
             return
         }
         guard isAuthorized else {
+            if isDenied {
+                errorMessage = "El permiso de ubicación está denegado o restringido. Habilítalo en Configuración."
+            }
             requestPermissionIfNeeded()
             return
         }
@@ -67,7 +71,15 @@ final class HeadingService: NSObject, ObservableObject, CLLocationManagerDelegat
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        Task { @MainActor in self.authorizationStatus = manager.authorizationStatus }
+        Task { @MainActor in
+            self.authorizationStatus = manager.authorizationStatus
+            if self.isRunning { return }
+            if self.isAuthorized {
+                self.start()
+            } else if self.isDenied {
+                self.errorMessage = "El permiso de ubicación está denegado o restringido. Habilítalo en Configuración."
+            }
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

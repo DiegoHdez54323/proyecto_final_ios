@@ -55,6 +55,9 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
         }
 
         guard isAuthorized else {
+            if isDenied {
+                errorMessage = "El permiso de ubicación está denegado o restringido. Habilítalo en Configuración."
+            }
             requestPermissionIfNeeded()
             return
         }
@@ -83,6 +86,12 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         Task { @MainActor in
             self.authorizationStatus = manager.authorizationStatus
+            if self.isRunning { return }
+            if self.isAuthorized {
+                self.start()
+            } else if self.isDenied {
+                self.errorMessage = "El permiso de ubicación está denegado o restringido. Habilítalo en Configuración."
+            }
         }
     }
 

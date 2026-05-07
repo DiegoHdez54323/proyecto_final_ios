@@ -9,6 +9,7 @@ struct LocationExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -23,6 +24,14 @@ struct LocationExerciseView: View {
         }
         .navigationTitle("Ubicación")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .location)
+        }
         .onDisappear {
             if service.isRunning {
                 finishAndSaveRun(status: .cancelled, notes: "La corrida se detuvo al salir de la pantalla.")
@@ -97,8 +106,8 @@ struct LocationExerciseView: View {
                 infoRow("Altitud", String(format: "%.2f m", reading.altitude))
                 infoRow("Precisión H", String(format: "%.2f m", reading.horizontalAccuracy))
                 infoRow("Precisión V", String(format: "%.2f m", reading.verticalAccuracy))
-                infoRow("Velocidad", String(format: "%.2f m/s", reading.speed))
-                infoRow("Curso", String(format: "%.2f°", reading.course))
+                infoRow("Velocidad", reading.speed >= 0 ? String(format: "%.2f m/s", reading.speed) : "N/A")
+                infoRow("Curso", reading.course >= 0 ? String(format: "%.2f°", reading.course) : "N/A")
             } else {
                 Text("Todavía no hay lecturas.")
                     .foregroundStyle(.secondary)

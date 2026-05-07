@@ -7,6 +7,7 @@ struct MicrophoneExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -15,6 +16,7 @@ struct MicrophoneExerciseView: View {
                     infoRow("Permiso", service.permissionGranted ? "Concedido" : "Pendiente / Denegado")
                     infoRow("Corriendo", service.isRunning ? "Sí" : "No")
                     infoRow("Muestras", "\(service.capturedReadings.count)")
+                    infoRow("Archivo en el teléfono", service.savedRecordingURL == nil ? "No" : "Sí")
                     if let error = service.errorMessage { Text(error).foregroundStyle(.red) }
                     if let saveErrorMessage { Text(saveErrorMessage).foregroundStyle(.red) }
                     if didSave { Text("Corrida guardada correctamente.").foregroundStyle(.green) }
@@ -69,6 +71,14 @@ struct MicrophoneExerciseView: View {
         }
         .navigationTitle("Micrófono")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .microphone)
+        }
         .onAppear {
             Task { await service.requestPermission() }
         }
@@ -128,7 +138,8 @@ struct MicrophoneExerciseView: View {
             "avgPower": avgPower,
             "peakPower": peakPower,
             "hasAudioFile": !savedFileName.isEmpty,
-            "audioFileName": savedFileName
+            "audioFileName": savedFileName,
+            "savedInDocuments": service.savedRecordingURL != nil
         ]))
 
         do {

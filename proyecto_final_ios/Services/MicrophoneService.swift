@@ -19,6 +19,7 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
     private var timer: Timer?
     private(set) var capturedReadings: [MicrophoneLevelReading] = []
     private(set) var recordingURL: URL?
+    @Published private(set) var savedRecordingURL: URL?
 
     override init() {
         super.init()
@@ -37,13 +38,22 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
     }
 
     func start() {
+        guard !isRunning else { return }
+        guard permissionGranted else {
+            errorMessage = "El permiso de micrófono no está concedido."
+            return
+        }
+
         errorMessage = nil
         capturedReadings.removeAll()
         latestReading = nil
 
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            timer?.invalidate()
+            timer = nil
+
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker])
             try session.setActive(true)
 
             let url = FileManager.default.temporaryDirectory
@@ -89,6 +99,12 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
         recorder?.stop()
         recorder = nil
         isRunning = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+
+        if let recordingURL {
+            let fileName = "grabacion_\(Int(Date().timeIntervalSince1970)).m4a"
+            savedRecordingURL = try? MediaFileManager.saveToDocuments(from: recordingURL, suggestedFileName: fileName)
+        }
     }
 
     func reset() {
@@ -97,5 +113,6 @@ final class MicrophoneService: NSObject, ObservableObject, AVAudioRecorderDelega
         capturedReadings.removeAll()
         errorMessage = nil
         recordingURL = nil
+        savedRecordingURL = nil
     }
 }
