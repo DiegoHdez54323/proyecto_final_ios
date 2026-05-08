@@ -7,6 +7,7 @@ struct ProximityExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -61,6 +62,14 @@ struct ProximityExerciseView: View {
         }
         .navigationTitle("Proximidad")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .proximity)
+        }
         .onDisappear {
             if service.isRunning {
                 finishAndSaveRun(status: .cancelled, notes: "La corrida se detuvo al salir de la pantalla.")

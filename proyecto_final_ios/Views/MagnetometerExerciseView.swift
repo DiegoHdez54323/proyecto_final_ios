@@ -8,6 +8,7 @@ struct MagnetometerExerciseView: View {
     @State private var currentRun: SensorRun?
     @State private var didSave = false
     @State private var saveErrorMessage: String?
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -20,6 +21,14 @@ struct MagnetometerExerciseView: View {
         }
         .navigationTitle("Magnetómetro")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Info") { showInfo = true }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            SensorInfoSheetView(sensorType: .magnetometer)
+        }
         .onDisappear {
             if service.isRunning {
                 finishAndSaveRun(status: .cancelled, notes: "La corrida se detuvo al salir de la pantalla.")
@@ -187,6 +196,5 @@ private extension MagnetometerExerciseView {
         Text(value).foregroundStyle(.secondary)
     }
 }
-
 
 
